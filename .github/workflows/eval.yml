@@ -1,0 +1,23 @@
+name: eval
+on: [push, pull_request]
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Unit tests
+        run: PYTHONPATH=src:. python -m pytest tests/test_unit.py -q
+      - name: DeepEval smoke gate (PR)
+        run: EVAL_LIMIT=12 PYTHONPATH=src:. deepeval test run tests/test_rag_eval.py
+      - name: Full golden eval (champion)
+        run: PYTHONPATH=src:. python -m evals.run_eval --variant champion
+      - name: Upload eval results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: results/

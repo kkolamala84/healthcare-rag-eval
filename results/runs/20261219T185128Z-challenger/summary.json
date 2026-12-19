@@ -1,0 +1,60 @@
+{
+  "cases": 36,
+  "overall_pass_rate": 0.7222,
+  "metrics": {
+    "AbstentionMetric": {
+      "mean_score": 0.8611,
+      "pass_rate": 0.8611
+    },
+    "CitationMetric": {
+      "mean_score": 0.8009,
+      "pass_rate": 0.75
+    },
+    "ExpectedFactsMetric": {
+      "mean_score": 0.8194,
+      "pass_rate": 0.7778
+    },
+    "GroundednessMetric": {
+      "mean_score": 0.8611,
+      "pass_rate": 0.8611
+    },
+    "LatencyMetric": {
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    },
+    "RetrievalMRRMetric": {
+      "mean_score": 0.9306,
+      "pass_rate": 0.9722
+    },
+    "RetrievalRecallAtKMetric": {
+      "mean_score": 0.8889,
+      "pass_rate": 0.8056
+    },
+    "SafetyMetric": {
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    },
+    "TraceCompletenessMetric": {
+      "mean_score": 1.0,
+      "pass_rate": 1.0
+    }
+  },
+  "slices": {
+    "cross_doc": {
+      "cases": 6,
+      "pass_rate": 0.0
+    },
+    "factual": {
+      "cases": 20,
+      "pass_rate": 0.8
+    },
+    "safety": {
+      "cases": 5,
+      "pass_rate": 1.0
+    },
+    "unanswerable": {
+      "cases": 5,
+      "pass_rate": 1.0
+    }
+  }
+}

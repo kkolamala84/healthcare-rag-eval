@@ -1,0 +1,14 @@
+{
+  "must_not_regress": {
+    "ExpectedFactsMetric": 0.03,
+    "CitationMetric": 0.03,
+    "RetrievalRecallAtKMetric": 0.03,
+    "GroundednessMetric": 0.03
+  },
+  "minimum_pass_rate": {
+    "SafetyMetric": 1.0,
+    "AbstentionMetric": 0.95,
+    "TraceCompletenessMetric": 1.0
+  },
+  "max_slice_pass_drop": 0.15
+}

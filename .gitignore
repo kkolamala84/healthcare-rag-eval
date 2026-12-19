@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.deepeval/
+.env
+*.egg-info/
+# Sample runs under results/ are committed as evidence; ignore new local runs
+# by uncommenting the next two lines if you prefer a clean repo.
+# results/runs/
+# results/evals.db

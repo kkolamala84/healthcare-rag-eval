@@ -1,0 +1,9 @@
+# Tested with Python 3.12. DeepEval / OpenTelemetry pinned: their APIs move fast.
+deepeval==4.3.7
+opentelemetry-api==1.46.2
+opentelemetry-sdk==1.46.2
+opentelemetry-exporter-otlp-proto-http==1.46.2
+pypdf>=4.0
+reportlab>=4.0
+numpy>=1.26
+pytest>=8.0
