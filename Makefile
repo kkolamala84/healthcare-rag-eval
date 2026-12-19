@@ -24,8 +24,8 @@ test:
 	EVAL_LIMIT=8 $(PYTHON) -m pytest tests/test_rag_eval.py -q
 deepeval-test:
 	deepeval test run tests/test_rag_eval.py
-# Allure HTML report from stored run record(s); needs Allure CLI on PATH
-# (npm install -g allure@3, Node >= 22). Output is gitignored.
+# Allure HTML report from stored run record(s). Needs Node >= 22
+# (Allure 3 fetched via npx if no allure CLI on PATH). Output is gitignored.
 allure:
 	$(PYTHON) -m evals.allure_report --run latest:champion --clean --html
 allure-ab:

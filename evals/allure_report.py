@@ -15,10 +15,11 @@ It converts each golden case into one Allure test result:
 
 Exporting needs only the standard library — no new Python dependency and no
 re-run of the evaluation, so committed sample runs can be rendered as-is.
-Turning the exported ``allure-results/`` into HTML needs the Allure CLI
-(Allure 3 via ``npx allure@3``, or Allure 2's ``allure`` commandline);
-``--html`` invokes whichever is on PATH and writes a single self-contained
-HTML file that can be shared as-is. Generated results/reports are build
+Turning the exported ``allure-results/`` into HTML needs the Allure CLI.
+``--html`` uses ``allure`` if it is on PATH (Allure 3 or 2), otherwise it
+falls back to ``npx --yes allure@3`` — so the only prerequisite is
+Node >= 22, no global install. It writes a single self-contained HTML
+file that can be shared as-is. Generated results/reports are build
 artifacts: they are gitignored and uploaded as CI artifacts, never committed.
 
 Examples:
@@ -225,35 +226,52 @@ def write_report_metadata(manifests: list[dict], out_dir: Path) -> None:
     }, indent=2) + "\n")
 
 
-def allure_html_command(allure_bin: str, version_output: str,
+def allure_html_command(cmd_prefix: list[str], version_output: str,
                         results_dir: Path, html_dir: Path) -> list[str]:
     """Single-file HTML command for the installed Allure major version.
 
     Allure 3 (npm ``allure``): ``allure awesome <results> --single-file``
     Allure 2 (commandline):    ``allure generate <results> --single-file --clean``
     Both write ``<html_dir>/index.html`` as one self-contained file.
+    ``cmd_prefix`` is ``[allure]`` or the npx fallback
+    ``[npx, --yes, allure@3]``.
     """
     major = version_output.strip().split(".")[0]
     if major.startswith("3"):
-        return [allure_bin, "awesome", str(results_dir),
+        return [*cmd_prefix, "awesome", str(results_dir),
                 "--single-file", "-o", str(html_dir)]
-    return [allure_bin, "generate", str(results_dir),
+    return [*cmd_prefix, "generate", str(results_dir),
             "--single-file", "--clean", "-o", str(html_dir)]
 
 
-def build_html(results_dir: Path, html_dir: Path) -> Path:
-    """Invoke the Allure CLI on PATH; raise with guidance if unavailable."""
+def resolve_allure() -> tuple[list[str], str]:
+    """(command prefix, version) for rendering HTML.
+
+    Prefers an ``allure`` binary on PATH; falls back to fetching Allure 3
+    via npx so ``make allure`` works with only Node >= 22 installed.
+    """
     allure_bin = shutil.which("allure")
-    if not allure_bin:
-        raise RuntimeError(
-            "Allure CLI not found on PATH. Install Allure 3 with "
-            "`npm install -g allure@3` (needs Node >= 22) or Allure 2 "
-            "commandline, or re-run with --no-html and render "
-            f"{results_dir} later, e.g. `npx allure@3 awesome "
-            f"{results_dir} --single-file -o {html_dir}`.")
-    version = subprocess.run([allure_bin, "--version"], capture_output=True,
-                             text=True).stdout
-    cmd = allure_html_command(allure_bin, version, results_dir, html_dir)
+    if allure_bin:
+        version = subprocess.run([allure_bin, "--version"],
+                                 capture_output=True, text=True).stdout
+        return [allure_bin], version
+    npx_bin = shutil.which("npx")
+    if npx_bin:
+        print("allure CLI not on PATH; using `npx --yes allure@3` "
+              "(first run downloads it)")
+        return [npx_bin, "--yes", "allure@3"], "3"
+    raise RuntimeError(
+        "Neither the Allure CLI nor npx found on PATH. Install Node >= 22 "
+        "(https://nodejs.org) and re-run — Allure 3 is then fetched "
+        "automatically via npx, no global install needed — or install "
+        "Allure yourself (`npm install -g allure@3`). To export results "
+        "without rendering HTML, re-run with --no-html.")
+
+
+def build_html(results_dir: Path, html_dir: Path) -> Path:
+    """Render single-file HTML via Allure (PATH binary or npx fallback)."""
+    cmd_prefix, version = resolve_allure()
+    cmd = allure_html_command(cmd_prefix, version, results_dir, html_dir)
     print("+ " + " ".join(cmd))
     subprocess.run(cmd, check=True)
     index = html_dir / "index.html"

@@ -26,7 +26,7 @@ make eval          # DeepEval run: champion variant, full golden dataset
 make ab            # champion vs challenger + comparison report + gate
 make calibrate     # scorer vs human labels (Cohen's kappa)
 make test          # unit tests + DeepEval pytest gate (smoke subset)
-make allure        # Allure HTML report from latest champion run (needs Allure CLI)
+make allure        # Allure HTML report from latest champion run (needs Node >= 22)
 make allure-ab     # champion + challenger in one Allure report
 ```
 
@@ -146,8 +146,9 @@ result — slice as suite, variant as parent suite, severity mapped to
 Allure severity, one step per scorer with score + reason, and the full
 `cases.jsonl` row attached as JSON — using only the standard library, so
 committed sample runs render without re-running the eval. Rendering HTML
-needs the Allure CLI (`npm install -g allure@3`, Node >= 22; Allure 2
-commandline also works):
+needs Node >= 22 — Allure 3 is fetched automatically via
+`npx --yes allure@3` if no `allure` CLI is on PATH (an installed Allure 3
+or Allure 2 commandline is used as-is):
 
 ```bash
 make allure        # latest champion -> results/allure-report/index.html

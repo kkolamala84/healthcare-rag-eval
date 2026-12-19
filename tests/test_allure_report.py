@@ -100,11 +100,16 @@ def test_metadata_files(tmp_path: Path):
 
 def test_html_command_per_allure_major_version():
     results, html = Path("results/allure-results"), Path("results/allure-report")
-    assert allure_html_command("allure", "3.2.0", results, html) == [
+    assert allure_html_command(["allure"], "3.2.0", results, html) == [
         "allure", "awesome", str(results), "--single-file", "-o", str(html)]
-    assert allure_html_command("allure", "2.32.0", results, html) == [
+    assert allure_html_command(["allure"], "2.32.0", results, html) == [
         "allure", "generate", str(results), "--single-file", "--clean",
         "-o", str(html)]
+    # npx fallback when no allure binary is installed (only Node present)
+    assert allure_html_command(["npx", "--yes", "allure@3"], "3",
+                               results, html) == [
+        "npx", "--yes", "allure@3", "awesome", str(results),
+        "--single-file", "-o", str(html)]
 
 
 def test_cli_exports_stored_run_without_html(tmp_path: Path):
