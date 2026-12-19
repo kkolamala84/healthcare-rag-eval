@@ -3,6 +3,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .deepeval/
+# Allure generated results/reports (CI artifacts, not source)
+**/allure-results/
+**/allure-report/
 .env
 *.egg-info/
 # Sample runs under results/ are committed as evidence; ignore new local runs
