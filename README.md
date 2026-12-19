@@ -26,6 +26,8 @@ make eval          # DeepEval run: champion variant, full golden dataset
 make ab            # champion vs challenger + comparison report + gate
 make calibrate     # scorer vs human labels (Cohen's kappa)
 make test          # unit tests + DeepEval pytest gate (smoke subset)
+make allure        # Allure HTML report from latest champion run (needs Allure CLI)
+make allure-ab     # champion + challenger in one Allure report
 ```
 
 Or without make:
@@ -136,6 +138,28 @@ Three layers, deliberately:
 3. **SQLite index** — `results/evals.db` (`runs`, `case_scores`) for SQL queries
    across runs. In production this becomes object storage + warehouse tables.
 
+**Allure HTML report** — a human-readable view over layer 2, generated on
+demand (never committed; `allure-results/` and `allure-report/` are
+gitignored, CI uploads the report as part of the `eval-results` artifact).
+`evals/allure_report.py` converts each golden case into an Allure test
+result — slice as suite, variant as parent suite, severity mapped to
+Allure severity, one step per scorer with score + reason, and the full
+`cases.jsonl` row attached as JSON — using only the standard library, so
+committed sample runs render without re-running the eval. Rendering HTML
+needs the Allure CLI (`npm install -g allure@3`, Node >= 22; Allure 2
+commandline also works):
+
+```bash
+make allure        # latest champion -> results/allure-report/index.html
+make allure-ab     # champion + challenger side by side in one report
+# results only, render later:
+PYTHONPATH=src:. python -m evals.allure_report --run latest:champion --no-html
+```
+
+The HTML is a single self-contained file, shareable as-is. Allure is a
+view, not a fourth source of truth: if it disagrees with `cases.jsonl`,
+the run record wins.
+
 **A/B a model change** — change exactly one variable, keep dataset + scorers +
 judge fixed:
 
@@ -190,9 +214,10 @@ model (`JUDGE_MODEL`, default `gpt-4o-mini`) fixed across A/B runs.
 src/healthcare_rag/   corpus, pdf_gen, ingest, embeddings, store, llm, agent,
                       telemetry, trace_check, config
 evals/                dataset, metrics, run_eval, results_store, compare,
-                      calibrate, gate.json
+                      calibrate, allure_report, gate.json
 data/                 pdfs/ (10 docs), golden/golden_dataset.jsonl, human_labels.csv
-tests/                test_unit.py, test_rag_eval.py (DeepEval pytest gate)
+tests/                test_unit.py, test_allure_report.py,
+                      test_rag_eval.py (DeepEval pytest gate)
 results/              sample champion/challenger runs + ab-comparison.md + evals.db
 docs/                 EVAL_DESIGN.md, AB_TESTING.md, OBSERVABILITY.md
 .github/workflows/    eval.yml (unit + DeepEval smoke gate + full eval artifact)
